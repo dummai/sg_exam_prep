@@ -20,14 +20,21 @@ for (const subj of ctx.SG.subjects) {
       topics[q.topic] = (topics[q.topic] || 0) + 1;
       const err = [];
       if (!q.id || !q.topic || !q.type || !q.prompt) err.push('missing field');
-      if (/NaN|undefined/.test(q.prompt + (q.answer ?? '') + (q.choices || []).join('|') + (q.show || ''))) err.push('NaN/undefined');
+      if (!['choice', 'tf', 'number', 'write', 'match', 'read'].includes(q.type)) err.push('bad type ' + q.type);
+      const blob = [q.prompt, q.answer ?? '', (q.choices || []).join('|'), q.show || '', q.explain || '', q.say || '', q.pic || ''].join(' ');
+      if (/\bNaN\b|\bundefined\b/.test(blob)) err.push('NaN/undefined');
+      if (q.say && (/blank\s+blank/i.test(q.say) || /&nbsp;|<[a-z]/i.test(q.say))) err.push('bad say: ' + q.say);
+      if (q.listen && q.say === false) err.push('listen with say:false');
       if (q.type === 'choice') {
         if (!q.choices || q.choices.length < 2) err.push('few choices');
         if (!q.choices.map(String).includes(String(q.answer))) err.push('answer not in choices');
         if (new Set(q.choices.map(String)).size !== q.choices.length) err.push('duplicate choices');
+        if (!q.optHTML && q.choices.some(c => /<[a-z][\s\S]*>/i.test(String(c)))) err.push('HTML in non-optHTML choice');
       }
+      if (q.type === 'tf' && !['True', 'False'].includes(String(q.answer))) err.push('bad tf answer ' + q.answer);
+      if (q.type === 'write' && (!q.answer || !String(q.answer).trim())) err.push('missing write answer');
       if (q.type === 'number' && (!Number.isInteger(Number(q.answer)) || Number(q.answer) < 0 || Number(q.answer) > 9999)) err.push('bad number answer ' + q.answer);
-      if (q.type === 'match' && (!q.pairs || q.pairs.length < 2 || new Set(q.pairs.map(p => p[1])).size !== q.pairs.length)) err.push('bad pairs');
+      if (q.type === 'match' && (!q.pairs || q.pairs.length < 3 || new Set(q.pairs.map(p => p[1])).size !== q.pairs.length || new Set(q.pairs.map(p => p[0])).size !== q.pairs.length)) err.push('bad pairs');
       if (err.length) { bad++; if (bad < 40) console.log(subj.id, q.id, err.join(', '), '|', strip(q.prompt).slice(0, 80), '| ans:', q.answer); }
     }
   }

@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION whenever app files change so the iPad picks up the new version. */
-const VERSION = 'sg-v4';
+const VERSION = 'sg-v5';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'engine/util.js', 'engine/app.js',
   'banks/math_iep.js', 'banks/math_th.js', 'banks/english_ess.js', 'banks/chinese.js', 'banks/history.js',
   'banks/thai.js', 'banks/social_th.js', 'banks/science_iep.js', 'banks/english_int.js', 'banks/science_th.js',

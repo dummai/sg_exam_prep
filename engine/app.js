@@ -9,6 +9,13 @@
   const SECONDS = { choice: 35, tf: 25, number: 55, write: 80, match: 90, read: 30 };
   const ROUND_MIN = 15 * 60, ROUND_MAX = 19 * 60, MAX_Q = 20;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const plain = (h, bl = '___') => String(h)
+    .replace(/<span class="blank"><\/span>/g, ` ${bl} `)
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
 
   /* ---------- sound + speech ---------- */
   let actx;
@@ -31,7 +38,8 @@
   function speak(text, lang) {
     if (!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/_+/g, ' blank '));
+    const bl = lang === 'th' ? ' จุด จุด จุด ' : lang === 'zh' ? ' 什么 ' : ' blank ';
+    const u = new SpeechSynthesisUtterance(text.replace(/_+/g, bl));
     u.lang = LANG[lang] || 'th-TH';
     const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith(u.lang.slice(0, 2)));
     if (v) u.voice = v;
@@ -152,7 +160,7 @@
     body += `<div id="ans"></div><div id="fb"></div></div>`;
     $app.innerHTML = header() + body;
     document.getElementById('quit').onclick = () => { if (confirm('ออกจากรอบนี้?')) home(); };
-    const sayText = q.say || q.prompt.replace(/<[^>]+>/g, ' ');
+    const sayText = q.say || plain(q.prompt, '___');
     const sb = document.getElementById('say'); if (sb) sb.onclick = () => speak(sayText, q.sayLang || lang);
     if (R.subj.autoSpeak || q.listen) setTimeout(() => speak(sayText, q.sayLang || lang), 300);
     ({ choice: renderChoice, tf: renderChoice, number: renderNumber, write: renderWrite, match: renderMatch, read: renderRead })[q.type](q);
@@ -164,7 +172,7 @@
     const log = LS.get('log', []);
     if (!ok) {
       wrong[q.topic] = (wrong[q.topic] || 0) + 1;
-      log.unshift({ s: R.subj.id, t: q.topicName || q.topic, p: q.prompt.replace(/<[^>]+>/g, ' ').slice(0, 120), a: String(q.show || q.answer), g: String(given ?? ''), d: Date.now() });
+      log.unshift({ s: R.subj.id, t: q.topicName || q.topic, p: plain(q.prompt).slice(0, 120), a: String(q.show || q.answer), g: String(given ?? ''), d: Date.now() });
     } else if (wrong[q.topic]) wrong[q.topic] = Math.max(0, wrong[q.topic] - 0.5);
     LS.set('wrong_' + R.subj.id, wrong); LS.set('log', log.slice(0, 300));
     const seen = LS.get('seen_' + R.subj.id, []); seen.push(q.id); LS.set('seen_' + R.subj.id, seen.slice(-2000));
@@ -299,7 +307,7 @@
     const wrong = R.results.filter(r => !r.ok);
     if (wrong.length) {
       h += `<h3>ข้อที่ควรทบทวน</h3><ul class="review">` + wrong.map(r =>
-        `<li><span class="rt">${esc(r.q.topicName || r.q.topic)}</span> ${r.q.prompt.replace(/<[^>]+>/g, ' ').slice(0, 90)} → <b>${esc(r.q.show || r.q.answer)}</b></li>`).join('') + '</ul>';
+        `<li><span class="rt">${esc(r.q.topicName || r.q.topic)}</span> ${esc(plain(r.q.prompt).slice(0, 90))} → <b>${esc(r.q.show || r.q.answer)}</b></li>`).join('') + '</ul>';
     }
     h += `<div class="rbtns"><button id="again" class="ok">🔁 เล่นอีกรอบ (ข้อใหม่)</button><button id="gohome">🏠 หน้าแรก</button></div></div>`;
     $app.innerHTML = h;
