@@ -24,6 +24,7 @@ Plain HTML/CSS/JS with no build step. It works offline once opened (service work
 |---|---|---|
 | Mon 14 Dec | Math IEP | `banks/math_iep.js` |
 | Mon 14 Dec | Essential English IEP (incl. reading aloud) | `banks/english_ess.js` |
+| Mon 14 Dec | Reading Aloud (stories & factual Q&A) | `banks/reading_aloud.js` |
 | Mon 14 Dec | ภาษาจีน | `banks/chinese.js` |
 | Mon 14 Dec | ประวัติศาสตร์ | `banks/history.js` |
 | Thu 17 Dec | คณิตศาสตร์ | `banks/math_th.js` |
