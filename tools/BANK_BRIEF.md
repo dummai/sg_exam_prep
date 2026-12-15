@@ -31,10 +31,10 @@ Each question object has these fields:
 - Optional fields:
   - `pic`: emoji or HTML shown under the prompt.
   - `say`: the text the 🔊 button speaks. Set it to `false` when speaking would give the answer away.
-  - `sayLang`: `'th' | 'en' | 'zh'`.
+  - `sayLang`: `'th' | 'en' | 'zh'`. Use this when the script is in a different language from the question.
   - `explain`: a short child-friendly hint shown when the answer is wrong. Use Thai for Thai subjects.
   - `show`: the answer text to display if it differs from `answer`.
-  - `listen: true`: the question is spoken automatically (listening-test style).
+  - `listen: true`: show a Play button for a listening exercise. Supply an explicit `say` script in plain text. A parent can read the script aloud if device speech fails. For audio-only exercises, keep the script out of the visible prompt.
   - `secs`: estimated seconds.
 
 ## Content rules

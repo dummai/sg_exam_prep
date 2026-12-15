@@ -6,7 +6,14 @@ html, body { margin: 0; background: var(--bg); color: var(--ink);
 body { padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); min-height: 100vh;
   background-image: radial-gradient(#ffe8a3 2px, transparent 2px); background-size: 34px 34px; }
 button { font-family: inherit; font-size: inherit; color: inherit; border: none; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+select { font: inherit; color: inherit; max-width: 100%; padding: 6px 10px;
+  min-height: 44px; border: 2px solid #a9c5dd; border-radius: 12px; background: #fff; }
 #app { max-width: 1000px; margin: 0 auto; padding-bottom: 40px; }
+.update-banner { max-width: 1000px; margin: 12px auto 0; padding: 10px 14px;
+  background: #f0f7ff; border: 2px solid #a9c5dd; border-radius: 18px; font-size: 18px; }
+.update-banner button { padding: 8px 16px; min-height: 44px; margin-left: 8px;
+  background: #176c94; color: #fff; border-radius: 12px; }
 
 /* home */
 .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 4px; }
@@ -22,6 +29,8 @@ button { font-family: inherit; font-size: inherit; color: inherit; border: none;
 .card .nm { font-size: 22px; font-weight: 600; margin-top: 6px; }
 .card .st { font-size: 18px; opacity: .8; margin-top: 4px; }
 .parent-link { display: block; margin: 34px auto 0; background: transparent; font-size: 18px; opacity: .6; text-decoration: underline; }
+.past-exams { margin-top: 28px; }
+.past-exams summary { cursor: pointer; padding: 10px 14px; border-radius: 16px; background: #fff; }
 
 /* question */
 .qtop { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
@@ -36,6 +45,17 @@ button { font-family: inherit; font-size: inherit; color: inherit; border: none;
 .prompt { font-size: 32px; line-height: 1.5; margin: 6px 80px 16px 0; }
 .prompt .big { font-size: 56px; font-weight: 600; }
 .prompt .blank { display: inline-block; min-width: 90px; border-bottom: 4px dashed #999; }
+.q:has(.listen-controls) .prompt { margin-right: 0; }
+.listen-controls { text-align: center; margin: 12px auto 20px; }
+.listen-controls button { min-height: 54px; padding: 10px 20px; margin: 4px;
+  background: #e0f4ff; border-radius: 16px; }
+.listen-controls #say, .listen-controls #stop-speech { min-width: min(320px, 100%);
+  min-height: 62px; font-size: 26px; background: #176c94; color: #fff; }
+.listen-controls .listen-help { background: transparent; text-decoration: underline; font-size: 18px; }
+#speech-status { margin: 6px 0 0; font-size: 18px; }
+#speech-status:empty { display: none; }
+.parent-script { max-width: 680px; margin: 8px auto; padding: 14px;
+  background: #f7f4ff; border: 2px solid #d6ccea; border-radius: 16px; }
 .pic { text-align: center; font-size: 64px; line-height: 1.25; margin: 8px 0 16px; }
 .clock { width: 230px; height: 230px; }
 .opt .clock { width: 150px; height: 150px; }
@@ -60,13 +80,16 @@ button { font-family: inherit; font-size: inherit; color: inherit; border: none;
 .key.ok, .wbtns .ok, .rbtns .ok { background: #06d6a0; color: #fff; box-shadow: 0 5px 0 #049f76; }
 
 .padwrap { position: relative; height: 300px; border: 4px solid #cfe3f7; border-radius: 22px; background: #fff; overflow: hidden; }
-.padwrap.line { background: repeating-linear-gradient(#fff 0 148px, #9cc3e6 148px 151px); }
+.padwrap.line { background: linear-gradient(#fff 0 50%, #9cc3e6 50% calc(50% + 3px), #fff calc(50% + 3px)); }
 .padwrap.four { background:
-  linear-gradient(#fff 0 70px, #f6a5a5 70px 72px, #fff 72px 120px, #9cc3e6 120px 122px, #fff 122px 170px, #9cc3e6 170px 173px, #fff 173px 220px, #f6a5a5 220px 222px, #fff 222px); }
+  linear-gradient(#fff 24%, #f6a5a5 24% 25%, #fff 25% 40%, #9cc3e6 40% 41%,
+    #fff 41% 57%, #9cc3e6 57% 58%, #fff 58% 74%, #f6a5a5 74% 75%, #fff 75%); }
+.padwrap.four.long-writing { height: 420px; background-size: 100% 50%; }
 .padwrap.box { background-image: linear-gradient(#e3eefa 2px, transparent 2px), linear-gradient(90deg, #e3eefa 2px, transparent 2px); background-size: 100px 100px; }
 .padwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
 .guide { position: absolute; left: 24px; top: 60px; font-size: 120px; color: #0000001a; z-index: 1; letter-spacing: 6px; white-space: nowrap; }
-.wbtns { display: flex; gap: 16px; justify-content: center; margin-top: 14px; }
+.writing-input { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 18px; }
+.wbtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .wbtns button, .rbtns button, .selfcheck button { padding: 14px 28px; border-radius: 20px; background: #eee; box-shadow: 0 5px 0 #ccc; font-size: 26px; }
 .selfcheck { text-align: center; margin-top: 16px; font-size: 26px; }
 .selfcheck .model { font-size: 40px; margin-bottom: 8px; }
@@ -95,6 +118,10 @@ button { font-family: inherit; font-size: inherit; color: inherit; border: none;
 .rbtns { display: flex; gap: 16px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
 
 .parentp { background: #fff; border-radius: 24px; padding: 20px; font-size: 18px; }
+.parent-settings { padding: 16px; background: #f0f7ff; border-radius: 18px; }
+.parent-settings h3 { margin: 0 0 8px; }
+.parent-settings button { min-height: 44px; padding: 6px 14px; background: #d9ecfa; border-radius: 12px; }
+.voice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .parentp table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
 .parentp td, .parentp th { border-bottom: 1px solid #eee; padding: 6px; text-align: left; }
 .danger { background: #ffd9cf; padding: 10px 20px; border-radius: 14px; font-size: 18px; }

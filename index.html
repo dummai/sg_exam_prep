@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ติวสอบ">
 <meta name="theme-color" content="#ffd166">
+<meta name="sg-version" content="sg-v7">
 <title>ติวสอบ ป.1 – SG Exam Prep</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -16,6 +17,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<aside id="update-banner" class="update-banner" hidden>
+  <span id="update-status" role="status">มีแอปเวอร์ชันใหม่พร้อมใช้</span>
+  <button id="update-app" type="button">อัปเดตตอนนี้</button>
+</aside>
 <div id="app"></div>
 <div id="confetti"></div>
 <script src="engine/util.js"></script>
@@ -32,6 +37,9 @@
 <script src="banks/science_th.js"></script>
 <script src="banks/social_iep.js"></script>
 <script src="banks/health.js"></script>
+<script src="engine/speech.js"></script>
+<script src="engine/handwriting.js"></script>
+<script src="engine/offline.js"></script>
 <script src="engine/app.js"></script>
 </body>
 </html>

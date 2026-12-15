@@ -125,7 +125,7 @@
         });
       });
 
-      // 3. Matter-of-fact teacher questions WITH story text visible + auto-spoken teacher question
+      // 3. Teacher questions with the story visible and a Play button for the question
       s.qs.forEach(([q, a, wrong, ex], i) => {
         add({
           id: 'q-' + s.id + '-' + i,

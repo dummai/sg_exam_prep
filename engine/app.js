@@ -5,7 +5,6 @@
     get(k, d) { try { return JSON.parse(localStorage.getItem('sg_' + k)) ?? d; } catch { return d; } },
     set(k, v) { localStorage.setItem('sg_' + k, JSON.stringify(v)); }
   };
-  const LANG = { en: 'en-US', th: 'th-TH', zh: 'zh-CN' };
   const SECONDS = { choice: 35, tf: 25, number: 55, write: 80, match: 90, read: 30 };
   const ROUND_MIN = 15 * 60, ROUND_MAX = 19 * 60, MAX_Q = 20;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -35,16 +34,17 @@
   const good = () => tone([660, 880, 1320]);
   const bad = () => tone([330, 247], 0.18);
 
-  function speak(text, lang) {
-    if (!('speechSynthesis' in window) || !text) return;
-    speechSynthesis.cancel();
-    const bl = lang === 'th' ? ' จุด จุด จุด ' : lang === 'zh' ? ' 什么 ' : ' blank ';
-    const u = new SpeechSynthesisUtterance(text.replace(/_+/g, bl));
-    u.lang = LANG[lang] || 'th-TH';
-    const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith(u.lang.slice(0, 2)));
-    if (v) u.voice = v;
-    u.rate = lang === 'th' ? 0.9 : 0.8;
-    speechSynthesis.speak(u);
+  const speechSettings = () => LS.get('speech', {});
+  const speak = (text, lang, report) => SGSpeech.play(text, lang, speechSettings(), report);
+  const speechStatus = {
+    starting: 'กำลังเตรียมเสียง…', playing: 'กำลังเล่นเสียง', ended: 'ฟังซ้ำได้',
+    stopped: 'หยุดเสียงแล้ว', unavailable: 'ยังไม่มีเสียงภาษานี้ในเครื่อง', failed: 'เล่นเสียงไม่ได้'
+  };
+
+  let confettiTimer;
+  function stopConfetti() {
+    clearTimeout(confettiTimer);
+    document.getElementById('confetti').replaceChildren();
   }
 
   function confetti() {
@@ -66,9 +66,9 @@
     const pool = subj.pool();
     const seen = new Set(LS.get('seen_' + subj.id, []));
     let fresh = pool.filter(q => !seen.has(q.id));
-    if (fresh.length < 12) {            // bank used up: start over, keep only last round's items out
+    const resetSeen = fresh.length < 12;
+    if (resetSeen) {                     // bank used up: start over, except for the last round
       const last = new Set(LS.get('last_' + subj.id, []));
-      LS.set('seen_' + subj.id, []);
       fresh = pool.filter(q => !last.has(q.id));
       if (fresh.length < 8) fresh = pool;
     }
@@ -86,13 +86,33 @@
       if (topics.every(t2 => !byTopic[t2].length)) break;
       if (secs > ROUND_MAX) break;
     }
-    return { subj, qs: chosen, idx: 0, results: [], secs };
+    return { subj, qs: chosen, idx: 0, results: [], skipped: 0, resetSeen, secs };
   }
 
   /* ---------- screens ---------- */
   const DAY = { '2026-12-14': 'จันทร์ 14 ธ.ค.', '2026-12-17': 'พฤหัสฯ 17 ธ.ค.', '2026-12-21': 'จันทร์ 21 ธ.ค.' };
+  const bangkokDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  let leaveScreen, R = null, homeDate;
+
+  function clearScreen() {
+    SGSpeech.stop();
+    stopConfetti();
+    leaveScreen?.();
+    leaveScreen = undefined;
+    window.scrollTo(0, 0);
+  }
+
+  function todayInBangkok() {
+    const parts = Object.fromEntries(bangkokDate.formatToParts(new Date()).map(p => [p.type, p.value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  }
 
   function home() {
+    clearScreen();
+    SGOffline.setRoundActive(false);
+    R = null;
     const stars = LS.get('stars', {});
     const total = Object.values(stars).reduce((a, b) => a + b, 0);
     const groups = {};
@@ -102,15 +122,17 @@
     let h = `<header class="top"><button class="hello" id="rename" title="เปลี่ยนชื่อ">สวัสดีจ้า ${esc(kid)}! 👋</button>
       <div class="starbox">⭐ ${total}</div></header>
       <h1 class="title">วันนี้ฝึกวิชาอะไรดี?</h1>`;
-    Object.keys(groups).sort().forEach(d => {
-      h += `<h2 class="day">📅 สอบ${DAY[d] || d}</h2><div class="grid">`;
-      groups[d].forEach(s => {
-        h += `<button class="card" style="--c:${s.color}" data-s="${s.id}">
+    homeDate = todayInBangkok();
+    const days = Object.keys(groups).sort();
+    const group = d => `<h2 class="day">📅 สอบ${DAY[d] || d}</h2><div class="grid">
+      ${groups[d].map(s => `<button class="card" style="--c:${s.color}" data-s="${s.id}">
           <div class="icon">${s.icon}</div><div class="nm">${s.name}</div>
-          <div class="st">⭐ ${stars[s.id] || 0}</div></button>`;
-      });
-      h += '</div>';
-    });
+          <div class="st">⭐ ${stars[s.id] || 0}</div></button>`).join('')}</div>`;
+    h += days.filter(d => d >= homeDate).map(group).join('');
+    const past = days.filter(d => d < homeDate);
+    if (past.length) {
+      h += `<details class="past-exams"><summary>วิชาที่สอบไปแล้ว</summary>${past.map(group).join('')}</details>`;
+    }
     h += `<button class="parent-link" id="parent">👨‍👩‍👦 สำหรับผู้ปกครอง</button>`;
     $app.innerHTML = h;
     $app.querySelectorAll('.card').forEach(b => b.onclick = () => {
@@ -123,6 +145,7 @@
 
   /* First-run name box. The name stays on this device only (localStorage). */
   function askName() {
+    clearScreen();
     const cur = LS.get('name', '');
     $app.innerHTML = `<div class="namebox"><div class="big">👋</div><h1>หนูชื่ออะไรจ๊ะ?</h1>
       <p>What's your name?</p>
@@ -135,10 +158,11 @@
     setTimeout(() => inp.focus(), 100);
   }
 
-  let R = null;
   function startRound(s) {
+    if (SGOffline.applying()) return;
     R = buildRound(s);
-    LS.set('last_' + s.id, R.qs.map(q => q.id));
+    if (!R.qs.length) return results();
+    SGOffline.setRoundActive(true);
     showQ();
   }
 
@@ -150,24 +174,111 @@
   }
 
   function showQ() {
+    clearScreen();
     const q = R.qs[R.idx];
     const lang = q.lang || R.subj.lang;
     let body = `<div class="q ${lang}">`;
-    if (q.say !== false) body += `<button class="speak" id="say">🔊</button>`;
+    if (!q.listen && q.say !== false) body += `<button class="speak" id="say" aria-label="ฟังโจทย์">🔊</button>`;
     body += `<div class="topic">${esc(q.topicName || q.topic)}</div>`;
     body += `<div class="prompt">${q.prompt}</div>`;
+    if (q.listen) body += `<div id="listen" class="listen-controls">
+      <button id="say" type="button">▶ กดเพื่อฟัง</button>
+      <button id="stop-speech" type="button" hidden>■ หยุด</button>
+      <p id="speech-status" role="status"></p>
+      <button id="listen-help" class="listen-help" type="button" hidden>ไม่ได้ยินเสียง?</button>
+      <div id="listen-fallback" hidden>
+        <button id="parent-read" type="button">ให้ผู้ปกครองอ่าน</button>
+        <button id="skip-listening" type="button">ข้ามข้อนี้</button>
+        <p id="parent-script" class="parent-script" hidden></p>
+      </div>
+    </div>`;
     if (q.pic) body += `<div class="pic">${q.pic}</div>`;
     body += `<div id="ans"></div><div id="fb"></div></div>`;
     $app.innerHTML = header() + body;
-    document.getElementById('quit').onclick = () => { if (confirm('ออกจากรอบนี้?')) home(); };
-    const sayText = q.say || plain(q.prompt, '___');
-    const sb = document.getElementById('say'); if (sb) sb.onclick = () => speak(sayText, q.sayLang || lang);
-    if (R.subj.autoSpeak || q.listen) setTimeout(() => speak(sayText, q.sayLang || lang), 300);
+    document.getElementById('quit').onclick = () => {
+      SGSpeech.stop();
+      if (confirm('ออกจากรอบนี้?')) home();
+    };
     ({ choice: renderChoice, tf: renderChoice, number: renderNumber, write: renderWrite, match: renderMatch, read: renderRead })[q.type](q);
+    const sayText = q.say || plain(q.prompt, '___');
+    const sayLang = q.sayLang || lang;
+    if (q.listen) bindListening(sayText, sayLang);
+    else {
+      const button = document.getElementById('say');
+      if (button) button.onclick = () => speak(sayText, sayLang);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function bindListening(text, lang) {
+    const play = document.getElementById('say');
+    const stop = document.getElementById('stop-speech');
+    const status = document.getElementById('speech-status');
+    const help = document.getElementById('listen-help');
+    const fallback = document.getElementById('listen-fallback');
+    const script = document.getElementById('parent-script');
+    const reveal = document.getElementById('parent-read');
+    const showFallback = () => { help.hidden = true; fallback.hidden = false; };
+    play.onclick = () => {
+      fallback.hidden = true;
+      script.hidden = true;
+      script.textContent = '';
+      reveal.textContent = 'ให้ผู้ปกครองอ่าน';
+      help.hidden = true;
+      speak(text, lang, state => {
+        const playing = state === 'starting' || state === 'playing';
+        const failed = state === 'failed' || state === 'unavailable';
+        play.hidden = playing;
+        stop.hidden = !playing;
+        status.textContent = speechStatus[state];
+        if (playing) return;
+        play.textContent = failed ? '▶ ลองฟังอีกครั้ง' : '↻ ฟังอีกครั้ง';
+        if (failed) showFallback();
+        else help.hidden = false;
+      });
+    };
+    stop.onclick = SGSpeech.stop;
+    help.onclick = showFallback;
+    reveal.onclick = () => {
+      if (!script.hidden) {
+        script.hidden = true;
+        script.textContent = '';
+        reveal.textContent = 'ให้ผู้ปกครองอ่าน';
+        return;
+      }
+      if (!confirm('สำหรับผู้ปกครอง เปิดข้อความเพื่ออ่านโจทย์ให้เด็กฟังหรือไม่?')) return;
+      SGSpeech.stop();
+      script.textContent = SGSpeech.script(text, lang);
+      script.lang = lang === 'zh' ? 'zh-CN' : lang;
+      script.hidden = false;
+      reveal.textContent = 'ซ่อนข้อความ';
+    };
+    document.getElementById('skip-listening').onclick = () => {
+      if (document.getElementById('ans').dataset.done) return;
+      R.skipped++;
+      nextQuestion();
+    };
+  }
+
+  function nextQuestion() {
+    R.idx++;
+    if (R.idx < R.qs.length) showQ();
+    else results();
+  }
+
+  function stopQuestionSpeech() {
+    SGSpeech.stop();
+    const listen = document.getElementById('listen');
+    if (listen) listen.hidden = true;
+    const speakButton = document.getElementById('say');
+    if (speakButton) speakButton.hidden = true;
   }
 
   function finish(q, ok, given) {
+    stopQuestionSpeech();
+    if (R.resetSeen && R.results.length === 0) LS.set('seen_' + R.subj.id, []);
     R.results.push({ q, ok, given });
+    LS.set('last_' + R.subj.id, R.results.map(r => r.q.id));
     const wrong = LS.get('wrong_' + R.subj.id, {});
     const log = LS.get('log', []);
     if (!ok) {
@@ -184,7 +295,7 @@
       : `<div class="fb no">ไม่เป็นไรนะ 💪 คำตอบคือ <b>${esc(ansTxt)}</b>${q.explain ? `<div class="ex">${q.explain}</div>` : ''}</div>`;
     fb.innerHTML += `<button class="next" id="next">${R.idx + 1 < R.qs.length ? 'ข้อต่อไป ➜' : 'ดูผล 🏆'}</button>`;
     ok ? (good(), confetti()) : bad();
-    document.getElementById('next').onclick = () => { R.idx++; R.idx < R.qs.length ? showQ() : results(); };
+    document.getElementById('next').onclick = nextQuestion;
     fb.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
 
@@ -219,46 +330,42 @@
     });
   }
 
-  /* Handwriting with Apple Pencil: pen input preferred, finger works if no pen used yet. */
   function renderWrite(q) {
     const box = document.getElementById('ans');
-    box.innerHTML = `<div class="padwrap ${q.lines || 'line'}"><canvas id="cv"></canvas>
+    const long = q.lines === 'four' && String(q.answer).length >= 24 ? ' long-writing' : '';
+    box.innerHTML = `<label class="writing-input">เขียนด้วย
+        <select id="writing-mode">
+          <option value="auto">Apple Pencil หรือนิ้ว</option>
+          <option value="pen">Apple Pencil</option>
+          <option value="finger">นิ้ว</option>
+        </select>
+      </label>
+      <div class="padwrap ${q.lines || 'line'}${long}"><canvas id="cv" aria-label="พื้นที่เขียนคำตอบ"></canvas>
       ${q.guide ? `<div class="guide">${esc(q.guide)}</div>` : ''}</div>
-      <div class="wbtns"><button id="clr">🧽 ลบ</button><button id="done" class="ok">✔ เสร็จแล้ว</button></div>`;
-    const cv = document.getElementById('cv'), wrap = cv.parentElement;
-    const dpr = window.devicePixelRatio || 1;
-    const size = () => { cv.width = wrap.clientWidth * dpr; cv.height = wrap.clientHeight * dpr; };
-    size();
-    const ctx = cv.getContext('2d');
-    let drawing = false, penSeen = LS.get('penSeen', false), last = null;
-    cv.style.touchAction = 'none';
-    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
-    cv.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'pen' && !penSeen) { penSeen = true; LS.set('penSeen', true); }
-      if (penSeen && e.pointerType === 'touch') return;      // palm rejection
-      drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId);
-    });
-    cv.addEventListener('pointermove', e => {
-      if (!drawing) return;
-      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-      evs.forEach(ev => {
-        const p = pos(ev);
-        ctx.strokeStyle = '#1d3557'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.lineWidth = (ev.pointerType === 'pen' ? 2 + (ev.pressure || 0.5) * 5 : 5) * dpr;
-        ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
-        last = p;
-      });
-    });
-    ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => drawing = false));
-    document.getElementById('clr').onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
-    document.getElementById('done').onclick = () => {
+      <div class="wbtns">
+        <button id="undo">↶ ย้อนเส้น</button><button id="clr">ลบทั้งหมด</button>
+        <button id="done" class="ok">✔ เสร็จแล้ว</button>
+      </div>`;
+    const pad = SGHandwriting(
+      document.getElementById('cv'), document.getElementById('writing-mode'),
+      document.getElementById('undo'), document.getElementById('clr'),
+      LS.get('writingMode', 'auto'), mode => LS.set('writingMode', mode)
+    );
+    leaveScreen = pad.dispose;
+    const done = document.getElementById('done');
+    done.onclick = () => {
       if (box.dataset.done) return; box.dataset.done = 1;
+      pad.lock();
+      done.disabled = true;
+      stopQuestionSpeech();
       const ex = document.createElement('div');
       ex.className = 'selfcheck';
-      ex.innerHTML = `<div class="model">คำตอบ: <b>${esc(q.answer)}</b></div>
+      ex.innerHTML = `<div class="model">คำตอบ: <b>${esc(q.show || q.answer)}</b></div>
+        ${q.answerSay ? '<button class="answer-audio">🔊 ฟังคำตอบ</button>' : ''}
         <div>เขียนเหมือนไหม?</div><button class="yes">✓ ถูก</button><button class="nope">✗ ยังไม่ถูก</button>`;
       box.appendChild(ex);
-      if (q.answerSay) speak(q.answerSay, q.answerLang || q.lang || R.subj.lang);
+      const audio = ex.querySelector('.answer-audio');
+      if (audio) audio.onclick = () => speak(q.answerSay, q.answerLang || q.lang || R.subj.lang);
       ex.querySelector('.yes').onclick = () => { ex.remove(); finish(q, true); };
       ex.querySelector('.nope').onclick = () => { ex.remove(); finish(q, false, '(เขียน)'); };
     };
@@ -285,6 +392,7 @@
       if (b.classList.contains('paired') || box.dataset.done) return;
       if (b.classList.contains('L')) { box.querySelectorAll('.L').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; if (q.sayLeft) speak(b.textContent, q.sayLeft); return; }
       if (!sel) return;
+      SGSpeech.stop();
       if (sel.dataset.i === b.dataset.i) {
         sel.classList.remove('sel'); sel.classList.add('paired'); b.classList.add('paired');
         const hue = 40 * done; sel.style.background = b.style.background = `hsl(${hue + 100},70%,80%)`;
@@ -296,14 +404,20 @@
   }
 
   function results() {
+    clearScreen();
+    SGOffline.setRoundActive(false);
     const n = R.results.length, k = R.results.filter(r => r.ok).length;
-    const stars = LS.get('stars', {}); stars[R.subj.id] = (stars[R.subj.id] || 0) + k; LS.set('stars', stars);
-    const hist = LS.get('hist', []); hist.unshift({ s: R.subj.id, k, n, d: Date.now() }); LS.set('hist', hist.slice(0, 200));
-    const pct = k / n;
+    if (n) {
+      const stars = LS.get('stars', {}); stars[R.subj.id] = (stars[R.subj.id] || 0) + k; LS.set('stars', stars);
+      const hist = LS.get('hist', []); hist.unshift({ s: R.subj.id, k, n, d: Date.now() }); LS.set('hist', hist.slice(0, 200));
+    }
+    const pct = n ? k / n : 0;
     const face = pct >= 0.9 ? '🏆' : pct >= 0.7 ? '🥳' : pct >= 0.5 ? '😊' : '💪';
-    let h = `<div class="result"><div class="big">${face}</div>
+    let h = n ? `<div class="result"><div class="big">${face}</div>
       <h1>ได้ ${k} จาก ${n} ข้อ</h1><div class="stars">${'⭐'.repeat(k)}</div>
-      <p>${pct >= 0.9 ? 'เก่งที่สุดเลย!' : pct >= 0.7 ? 'เก่งมาก! ฝึกอีกนิดนะ' : 'ฝึกอีกรอบ จะเก่งขึ้นแน่นอน!'}</p>`;
+      <p>${pct >= 0.9 ? 'เก่งที่สุดเลย!' : pct >= 0.7 ? 'เก่งมาก! ฝึกอีกนิดนะ' : 'ฝึกอีกรอบ จะเก่งขึ้นแน่นอน!'}</p>`
+      : '<div class="result"><h1>จบรอบแล้ว</h1><p>รอบนี้ยังไม่มีข้อที่นับคะแนน</p>';
+    if (R.skipped) h += `<p>ข้าม ${R.skipped} ข้อ</p>`;
     const wrong = R.results.filter(r => !r.ok);
     if (wrong.length) {
       h += `<h3>ข้อที่ควรทบทวน</h3><ul class="review">` + wrong.map(r =>
@@ -311,15 +425,27 @@
     }
     h += `<div class="rbtns"><button id="again" class="ok">🔁 เล่นอีกรอบ (ข้อใหม่)</button><button id="gohome">🏠 หน้าแรก</button></div></div>`;
     $app.innerHTML = h;
-    if (pct >= 0.7) { confetti(); setTimeout(confetti, 700); }
+    if (pct >= 0.7) { confetti(); confettiTimer = setTimeout(confetti, 700); }
     document.getElementById('again').onclick = () => startRound(R.subj);
     document.getElementById('gohome').onclick = home;
   }
 
   function parent() {
+    clearScreen();
     const hist = LS.get('hist', []), log = LS.get('log', []);
     const name = id => (SG.subjects.find(s => s.id === id) || { name: id }).name;
     let h = `<header class="qtop"><button class="home-btn" id="back">🏠</button><h2>สำหรับผู้ปกครอง</h2></header><div class="parentp">`;
+    h += `<section class="parent-settings" aria-label="การตั้งค่า">
+      <h3>การใช้งานออฟไลน์</h3><p id="offline-status" role="status"></p>
+      <h3>เสียงในเครื่อง</h3>
+      ${[['en', 'ภาษาอังกฤษ'], ['th', 'ภาษาไทย']].map(([lang, label]) => `
+        <div class="voice-row">
+          <label>${label} <select id="voice-${lang}"></select></label>
+          <button id="test-${lang}" type="button">▶ ทดสอบเสียง</button>
+          <span id="status-${lang}" role="status"></span>
+        </div>`).join('')}
+      <label>ความเร็ว <select id="speech-speed"><option value="normal">ปกติ</option><option value="slow">ช้า</option></select></label>
+    </section>`;
     h += '<h3>หัวข้อที่ผิดบ่อย</h3><table><tr><th>วิชา</th><th>หัวข้อ</th><th>ผิด (ครั้ง)</th></tr>';
     const rows = [];
     SG.subjects.forEach(s => {
@@ -336,13 +462,63 @@
     log.slice(0, 40).forEach(l => h += `<li><span class="rt">${name(l.s)} · ${esc(l.t)}</span> ${esc(l.p)} → ตอบ <i>${esc(l.g)}</i>, ที่ถูก <b>${esc(l.a)}</b></li>`);
     h += `</ul><button id="reset" class="danger">ลบประวัติทั้งหมด</button></div>`;
     $app.innerHTML = h;
+    SGOffline.render();
+    SGOffline.checkStatus();
+    bindVoiceSettings();
     document.getElementById('back').onclick = home;
     document.getElementById('reset').onclick = () => {
       if (confirm('ลบดาวและประวัติทั้งหมดในเครื่องนี้?')) { Object.keys(localStorage).filter(k => k.startsWith('sg_')).forEach(k => localStorage.removeItem(k)); home(); }
     };
   }
 
-  if ('speechSynthesis' in window) speechSynthesis.getVoices();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  function bindVoiceSettings() {
+    const samples = { en: 'Listen carefully. What colour is the ball?', th: 'ฟังให้ดีนะ ลูกบอลสีอะไร' };
+    const speed = document.getElementById('speech-speed');
+    speed.value = speechSettings().slow ? 'slow' : 'normal';
+    speed.onchange = () => {
+      SGSpeech.stop();
+      LS.set('speech', { ...speechSettings(), slow: speed.value === 'slow' });
+    };
+    for (const lang of Object.keys(samples)) {
+      const select = document.getElementById('voice-' + lang);
+      const test = document.getElementById('test-' + lang);
+      const status = document.getElementById('status-' + lang);
+      select.onchange = () => {
+        SGSpeech.stop();
+        const settings = speechSettings();
+        LS.set('speech', { ...settings, voices: { ...settings.voices, [lang]: select.value } });
+        status.textContent = 'พร้อมทดสอบเสียง';
+      };
+      test.onclick = () => {
+        if (test.dataset.playing) return SGSpeech.stop();
+        speak(samples[lang], lang, state => {
+          const playing = state === 'starting' || state === 'playing';
+          test.dataset.playing = playing ? 'true' : '';
+          test.textContent = playing ? '■ หยุด' : '▶ ทดสอบเสียง';
+          status.textContent = speechStatus[state];
+        });
+      };
+    }
+    const renderVoices = () => {
+      for (const lang of Object.keys(samples)) {
+        const select = document.getElementById('voice-' + lang);
+        const voices = SGSpeech.voices(lang);
+        const saved = speechSettings().voices?.[lang];
+        select.replaceChildren(new Option('เลือกอัตโนมัติ', ''),
+          ...voices.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI)));
+        select.value = voices.some(v => v.voiceURI === saved) ? saved : '';
+        select.disabled = !voices.length;
+        document.getElementById('test-' + lang).disabled = !voices.length;
+        document.getElementById('status-' + lang).textContent = voices.length ? 'มีเสียงในเครื่อง'
+          : 'ยังไม่มีเสียงภาษานี้ในเครื่อง';
+      }
+    };
+    renderVoices();
+    leaveScreen = SGSpeech.onVoicesChanged(renderVoices);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && document.getElementById('parent') && homeDate !== todayInBangkok()) home();
+  });
   home();
 })();
