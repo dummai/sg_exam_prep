@@ -74,14 +74,14 @@
         'On Sunday, the children are playing outside in the playground.',
         'They are playing swings, sand and going down the slide.',
         "It's good to play outside.",
-        'You can receive Vitamin D that comes from the sun.',
+        'Sunlight helps your skin make vitamin D.',
         'Vitamin D is important for your bones',
         'but remember to use sun cream when you are in the sun.'
       ],
       phrases: [
         'On Sunday, the children are playing outside in the playground.',
         'They are playing swings, sand and going down the slide.',
-        'You can receive Vitamin D that comes from the sun.',
+        'Sunlight helps your skin make vitamin D.',
         'Vitamin D is important for your bones.',
         'Remember to use sun cream when you are in the sun.'
       ],
@@ -89,9 +89,9 @@
         ['When are the children playing outside?', 'On Sunday', ['On Monday', 'On Friday'], 'The story says: "On Sunday, the children are playing outside..."'],
         ['Where are the children playing?', 'In the playground', ['In the classroom', 'In the forest'], 'The story says: "...playing outside in the playground."'],
         ['What are the children playing in the playground?', 'Swings, sand and the slide', ['Football and tennis', 'Hide and seek'], 'The story says: "They are playing swings, sand and going down the slide."'],
-        ['What vitamin comes from the sun?', 'Vitamin D', ['Vitamin A', 'Vitamin C'], 'The story says: "You can receive Vitamin D that comes from the sun."'],
-        ['What is Vitamin D important for?', 'Your bones', ['Your hair', 'Your clothes'], 'The story says: "Vitamin D is important for your bones."'],
-        ['What should you remember to use when you are in the sun?', 'Sun cream', ['An umbrella', 'A warm coat'], 'The story says: "...remember to use sun cream when you are in the sun."']
+        ['What vitamin does sunlight help your skin make?', 'Vitamin D', ['Vitamin A', 'Vitamin C'], 'The story says: "Sunlight helps your skin make vitamin D."'],
+        ['What does the story say vitamin D is important for?', 'Your bones', ['Your hair', 'Your clothes'], 'The story says: "Vitamin D is important for your bones."'],
+        ['What does the story remind you to use in the sun?', 'Sun cream', ['An umbrella', 'A warm coat'], 'The story says: "...remember to use sun cream when you are in the sun."']
       ]
     }
   ];

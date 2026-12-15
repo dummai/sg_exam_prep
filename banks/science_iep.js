@@ -7,7 +7,7 @@
   const add = q => Q.push(Object.assign({ lang: 'en' }, q));
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const LTXT = '🎧 Listen to the question. Choose the correct answer.';
-  const NEG_EX = '⚠️ EXCEPT / can\'t be แปลว่า "ยกเว้น / ไม่ใช่" — ต้องเลือกข้อที่ไม่ใช่สีนี้!';
+  const NEG_EX = '⚠️ EXCEPT / NOT แปลว่า "ยกเว้น / ไม่ใช่" — ต้องเลือกข้อที่ไม่ใช่สีนี้!';
 
   /* ------------------------------------------------------------------ Unit 4: Colours */
   // [emoji, name, colour, colours it is clearly NOT, safeForFreeWriteAndAudio (1 = unambiguous single colour)]
@@ -27,13 +27,13 @@
     ['🥑', 'avocado', 'green', ['red', 'blue', 'pink'], 1],
     ['🍃', 'leaf', 'green', ['pink', 'blue', 'purple'], 1],
     ['🌿', 'grass', 'green', ['pink', 'blue', 'purple'], 1],
-    ['🌤️', 'sky', 'blue', ['green', 'brown', 'pink'], 1],
+    ['🔷', 'diamond', 'blue', ['green', 'brown', 'pink'], 0],
     ['🫐', 'blueberry', 'blue', ['red', 'orange', 'yellow'], 0], // name contains 'blue'
     ['🥕', 'carrot', 'orange', ['blue', 'black', 'pink'], 1],
     ['🎃', 'pumpkin', 'orange', ['blue', 'pink', 'purple'], 1],
     ['🍊', 'orange fruit', 'orange', ['blue', 'purple', 'black'], 0], // name contains 'orange'
     ['🍆', 'eggplant', 'purple', ['yellow', 'orange', 'pink'], 1],
-    ['🦇', 'bat', 'black', ['yellow', 'pink', 'orange'], 0], // brown emoji on iPadOS
+    ['⚫', 'circle', 'black', ['yellow', 'pink', 'orange'], 0],
     ['🍫', 'chocolate', 'brown', ['blue', 'pink', 'green'], 1],
     ['🐻', 'brown bear', 'brown', ['blue', 'green', 'pink'], 0], // name contains 'brown'
     ['🐘', 'elephant', 'grey', ['pink', 'green', 'yellow'], 1],
@@ -62,31 +62,31 @@
       const txt = x => x[0] + ' ' + x[1];
       const nameLeaks = n.toLowerCase().includes(c);
       if (!nameLeaks) {
-        add({ id: 'oc' + n, topic: 'Colours around us', type: 'choice', pic: e, prompt: `What colour is ${np(n, true)}?`,
-          choices: shuffle([c, ...sample(bad, 2)]), answer: c, say: `What colour is ${np(n, true)}?`, explain: `${cap(np(n, true))} is ${c}.` });
+        add({ id: 'oc' + n, topic: 'Colours around us', type: 'choice', pic: e, prompt: `What colour is ${np(n, true)} in this picture?`,
+          choices: shuffle([c, ...sample(bad, 2)]), answer: c, say: `What colour is ${np(n, true)} in this picture?`, explain: `${cap(np(n, true))} is ${c}.` });
       }
       if (safe) {
         add({ id: 'ow' + n, topic: 'Colours around us', type: 'write', lines: 'four', pic: e, prompt: `Write the colour of ${np(n, true)}.`,
           answer: c, answerSay: c, say: false, explain: `${cap(np(n, true))} is ${c}.` });
       }
-      // Which thing is <colour>?
+      // Which picture mainly shows the colour <colour>?
       const others = OBJ.filter(x => x[2] !== c && x[3].includes(c) && !x[1].toLowerCase().includes(x[2]));
       if (others.length >= 2 && !nameLeaks) {
         const d = sample(others, 2);
-        add({ id: 'wt' + n, topic: 'Colours around us', type: 'choice', prompt: `Which thing is <b>${c}</b>?`,
-          choices: shuffle([txt(o), txt(d[0]), txt(d[1])]), answer: txt(o), say: `Which thing is ${c}?`, explain: `${cap(np(n, false))} is ${c}.` });
+        add({ id: 'wt' + n, topic: 'Colours around us', type: 'choice', prompt: `Which picture mainly shows the colour <b>${c}</b>?`,
+          choices: shuffle([txt(o), txt(d[0]), txt(d[1])]), answer: txt(o), say: `Which picture mainly shows the colour ${c}?`, explain: `Here, ${np(n, true)} is ${c}.` });
       }
-      // EXCEPT and "can't be" (targets IMG_1156 Q7 & IMG_1213 Q10 mistakes!)
+      // EXCEPT and "is not usually" (targets IMG_1156 Q7 & IMG_1213 Q10 mistakes!)
       const same = OBJ.filter(x => x[2] === c && x[1] !== n);
       if (same.length >= 1 && others.length >= 1) {
         const o2 = sample(same, 1)[0], odd = pick(others);
-        add({ id: 'ex' + n + odd[1], topic: 'Colours around us', type: 'choice', prompt: `All of these things are ${c} <b>EXCEPT</b> <span class="blank"></span>.`,
-          choices: shuffle([txt(o), txt(o2), txt(odd)]), answer: txt(odd), say: `All of these things are ${c}, except what?`,
+        add({ id: 'ex' + n + odd[1], topic: 'Colours around us', type: 'choice', prompt: `All of these pictures mainly show the colour ${c} <b>EXCEPT</b> <span class="blank"></span>.`,
+          choices: shuffle([txt(o), txt(o2), txt(odd)]), answer: txt(odd), say: `All of these pictures mainly show the colour ${c}, except what?`,
           explain: `${NEG_EX} ${cap(o[1])} and ${o2[1]} are ${c}, but ${odd[1]} is ${odd[2]}.` });
         if (Math.random() < 0.45) {
-          add({ id: 'cb' + n + odd[1], topic: 'Colours around us', type: 'choice', prompt: `Which thing <b>can't be</b> ${c}?`,
-            choices: shuffle([txt(o), txt(o2), txt(odd)]), answer: txt(odd), say: `Which thing can't be ${c}?`,
-            explain: `${NEG_EX} ${cap(odd[1])} is ${odd[2]}, so it can't be ${c}.` });
+          add({ id: 'cb' + n + odd[1], topic: 'Colours around us', type: 'choice', prompt: `Which picture does <b>not</b> mainly show the colour ${c}?`,
+            choices: shuffle([txt(o), txt(o2), txt(odd)]), answer: txt(odd), say: `Which picture does not mainly show the colour ${c}?`,
+            explain: `${NEG_EX} ${cap(odd[1])} is ${odd[2]}, so here it is not ${c}.` });
         }
       }
     });
@@ -97,8 +97,8 @@
       const [a, b, r] = m;
       [[a, b], [b, a]].forEach(([x, y]) => {
         add({ id: 'mx' + x + y, topic: 'Mixing colours', type: 'choice', pic: `<span class="big">${EMO[x]} + ${EMO[y]} = ?</span>`,
-          prompt: `What colour do you get if you mix ${x} and ${y}?`, choices: shuffle(['orange', 'purple', 'green']), answer: r,
-          say: `What colour do you get if you mix ${x} and ${y}?`, explain: `${a} + ${b} = ${r}.` });
+          prompt: `What colour do you get if you mix ${x} and ${y} paint?`, choices: shuffle(['orange', 'purple', 'green']), answer: r,
+          say: `What colour do you get if you mix ${x} and ${y} paint?`, explain: `${a} + ${b} = ${r}.` });
       });
       add({ id: 'mp' + r, topic: 'Mixing colours', type: 'choice', pic: `<span class="big">${EMO[r]}</span>`,
         prompt: `Which two colours do you mix to get ${r}?`, choices: shuffle(MIX.map(pairText)), answer: pairText(m),
@@ -144,7 +144,7 @@
         choices: shuffle([s1, ...p2]), answer: s1, say: 'Which one is a secondary colour?', explain: 'Secondary colours: orange, purple, green.' });
     }
     // 2-step: Which object has a primary / secondary colour? (reinforces IMG_1288 Q2!)
-    const P_OBJ = [['🌤️ sky', 'blue'], ['🍓 strawberry', 'red'], ['🍌 banana', 'yellow'], ['🌻 sunflower', 'yellow'], ['🍅 tomato', 'red']];
+    const P_OBJ = [['🔷 diamond', 'blue'], ['🍓 strawberry', 'red'], ['🍌 banana', 'yellow'], ['🌻 sunflower', 'yellow'], ['🍅 tomato', 'red']];
     const S_OBJ = [['🥕 carrot', 'orange'], ['🍆 eggplant', 'purple'], ['🥦 broccoli', 'green'], ['🎃 pumpkin', 'orange'], ['🍃 leaf', 'green']];
     for (let i = 0; i < 4; i++) {
       const p = pick(P_OBJ), ss = sample(S_OBJ, 2);
@@ -223,7 +223,7 @@
     // Audio + swatch colour spelling (no text giveaway!)
     ['red', 'blue', 'yellow', 'orange', 'purple', 'green', 'black', 'white', 'brown', 'pink', 'grey'].forEach(c => add({ id: 'sp' + c, topic: 'Colour words', type: 'write', lines: 'four',
       listen: true, pic: `<span class="big">${EMO[c]}</span>`, prompt: '🎧 Listen and write the colour word.', answer: c, answerSay: c, say: c, explain: `Spell it: ${c.split('').join(' - ')}` }));
-    [['What colour do you get when you mix yellow and red?', 'orange'], ['The colour of a ripe banana', 'yellow'], ['The colour of snow', 'white'], ['The colour of a bat (in a dark cave)', 'black']].forEach(([q, a]) => {
+    [['What colour do you get when you mix yellow and red?', 'orange'], ['The colour of a ripe banana', 'yellow'], ['The colour of snow', 'white'], ['The colour of the circle ⚫', 'black']].forEach(([q, a]) => {
       add({ id: 'cwq' + q, topic: 'Colour words', type: 'choice', prompt: q, choices: options(a, ['red', 'green', 'purple', 'pink', 'blue'].filter(x => x !== a)), answer: a, say: q, explain: `The answer is ${a}.` });
     });
   }
@@ -237,7 +237,7 @@
     ['wash my dirty clothes', 'a washing machine', ['a dishwasher', 'a bathtub', 'a sponge'], '👕'],
     ['clean my body when I take a bath', 'soap', ['detergent', 'toothpaste', 'a comb'], '🛁'],
     ['dry my body after a bath', 'a towel', ['soap', 'toothpaste', 'a comb'], '🛁'],
-    ['cut my fingernails', 'a nail clipper', ['scissors', 'a comb', 'a toothbrush'], '💅'],
+    ['cut my fingernails', 'a nail clipper', ['a towel', 'a comb', 'a toothbrush'], '💅'],
     ['clean my teeth', 'toothpaste', ['soap', 'detergent', 'shampoo'], '🦷'],
     ['scrub my body gently', 'a sponge', ['a toothbrush', 'a mirror', 'a comb'], '🛁'],
     ['cover my nose when I sneeze', 'a tissue', ['a sponge', 'a comb', 'soap'], '🤧'],
@@ -252,7 +252,7 @@
         choices: shuffle([tool, ...sample(w, 2)]), answer: tool, say: `What do you need to ${act.replace(/\bmy\b/, 'your').replace(/\bI\b/, 'you')}?`, explain: `We use ${tool} to ${act}.` });
     });
     const J = [['🪥 toothbrush', 'brush my teeth'], ['🧴 shampoo', 'wash my hair'], ['🧼 soap', 'take a bath'], ['🧺 detergent', 'wash my clothes'],
-      ['✂️ nail clipper', 'cut my fingernails'], ['🧻 tissue', 'cover my nose when I sneeze'], ['🧽 sponge', 'scrub my body']];
+      ['💅 nail clipper', 'cut my fingernails'], ['🧻 tissue', 'cover my nose when I sneeze'], ['🧽 sponge', 'scrub my body']];
     for (let i = 0; i < 5; i++) { const ps = sample(J, 4); add({ id: 'jm' + ps.map(p => p[0]).sort().join(''), topic: 'Things we use to keep clean', type: 'match', prompt: 'Match the thing to what we use it for.', pairs: ps }); }
     add({ id: 'jm-a', topic: 'Things we use to keep clean', type: 'match', prompt: 'Match the thing to what we use it for.',
       pairs: [['towel', 'dry my body'], ['comb', 'make my hair tidy'], ['toothpaste', 'clean my teeth'], ['detergent', 'wash my clothes']] });
@@ -285,7 +285,7 @@
     ['Wash your hair with detergent to keep it clean.', false, 'We wash our hair with shampoo. Detergent is for clothes.'], ['Wash your clothes with detergent and a washing machine.', true],
     ['We should wash our hands before eating.', true], ['You should brush your teeth with detergent.', false, 'We brush our teeth with toothpaste.'],
     ['I use a comb to make my hair tidy.', true], ['Cutting our fingernails keeps them clean and short.', true],
-    ['I clip my fingernails with scissors.', false, 'We use nail clippers (not scissors!) to cut fingernails safely.'],
+    ['I clip my fingernails with a comb.', false, 'We use nail clippers (not a comb) to cut fingernails safely.'],
     ['Tom brushes his teeth only once a day.', false, 'We should brush our teeth at least twice a day.'],
     ['Use a sponge to cover your nose when you sneeze or cough.', false, 'We cover our nose with a tissue.'], ['Brush your teeth twice a month to keep them clean.', false, 'We brush our teeth twice a day.'],
     ['Not washing your body can make your body itchy.', true], ['Not washing your hair can make your head itchy.', true],
@@ -330,7 +330,7 @@
         choices: options(e, CAUSE.map(p => p[1]).filter(x => x !== e)), answer: e, say: `${c} can cause blank.`, explain: `${c} → ${e}.` });
     });
     add({ id: 'ce-bo', topic: 'Cause and effect', type: 'choice', prompt: 'Which one could cause bad body odour?', choices: shuffle(['Clean clothes', 'Soap and water', 'Germs and bacteria']), answer: 'Germs and bacteria', explain: 'Germs and bacteria on dirty skin cause bad body odour.' });
-    add({ id: 'ce-ts', topic: 'Cause and effect', type: 'choice', prompt: 'What will happen if Tom does not brush his teeth?', choices: shuffle(['He will have a toothache.', 'He will have a headache.', 'He will grow taller.']), answer: 'He will have a toothache.', explain: 'Dirty teeth can cause a toothache.' });
+    add({ id: 'ce-ts', topic: 'Cause and effect', type: 'choice', prompt: 'What problem might Tom have with his teeth if he does not brush them?', choices: shuffle(['He may have a toothache.', 'He will have a headache.', 'He will grow taller.']), answer: 'He may have a toothache.', explain: 'Dirty teeth can cause a toothache.' });
     add({ id: 'ce-soap', topic: 'Why we keep clean', type: 'choice', prompt: 'Why do we use soap to clean our bodies?', choices: shuffle(['To remove dirt and germs', 'To make our hair longer', 'To make our teeth white']), answer: 'To remove dirt and germs', explain: 'Soap removes dirt, germs and bacteria.' });
     add({ id: 'ce-hair', topic: 'Why we keep clean', type: 'choice', prompt: 'Why do we need to wash our hair?', choices: shuffle(['To have healthy and shiny hair', 'To grow taller', 'To feel less hungry']), answer: 'To have healthy and shiny hair', explain: 'Washing hair keeps it clean, healthy and shiny.' });
     add({ id: 'ce-nails', topic: 'Why we keep clean', type: 'choice', prompt: 'Why should we keep our fingernails short?', choices: shuffle(['To keep germs away', 'To make them colourful', 'To make our hands bigger']), answer: 'To keep germs away', explain: 'Short nails keep dirt and germs away.' });
@@ -339,7 +339,7 @@
     add({ id: 'ce-teeth', topic: 'Why we keep clean', type: 'choice', prompt: 'Arty has a toothache. Who should he see?', pic: '🦷', choices: shuffle(['A dentist', 'A farmer', 'A fire fighter']), answer: 'A dentist', explain: 'A dentist looks after our teeth.' });
     add({ id: 'ce-sweat', topic: 'Why we keep clean', type: 'choice', prompt: 'Nava played outside and is sweating. He wants to wash his clothes. What does he need?', choices: shuffle(['Detergent', 'Toothpaste', 'Shampoo']), answer: 'Detergent', explain: 'We use detergent to wash clothes.' });
     add({ id: 'ce-hair2', topic: 'Why we keep clean', type: 'choice', prompt: 'Tim played outside and sweats. He wants to wash his hair. What does he need?', choices: shuffle(['Shampoo', 'A sponge', 'Detergent']), answer: 'Shampoo', explain: 'We use shampoo to wash our hair.' });
-    add({ id: 'ce-nail2', topic: 'Why we keep clean', type: 'choice', prompt: 'Tom has long fingernails. What should he use to cut them?', choices: shuffle(['Scissors', 'A toothbrush', 'Nail clippers']), answer: 'Nail clippers', explain: 'Use nail clippers (not scissors!) to cut fingernails.' });
+    add({ id: 'ce-nail2', topic: 'Why we keep clean', type: 'choice', prompt: 'Tom has long fingernails. What should he use to cut them?', choices: shuffle(['A comb', 'A toothbrush', 'Nail clippers']), answer: 'Nail clippers', explain: 'Use nail clippers (not a comb) to cut fingernails.' });
     add({ id: 'n-teeth', topic: 'Why we keep clean', type: 'number', prompt: 'How many times a day should we brush our teeth? (at least)', answer: 2, explain: 'Brush in the morning and before bedtime: at least 2 times.' });
     add({ id: 'ex-clothes', topic: 'Things we use to keep clean', type: 'choice', prompt: 'These are things to clean your clothes, <b>EXCEPT</b> <span class="blank"></span>.', choices: shuffle(['chocolate', 'detergent', 'washing machine']), answer: 'chocolate', say: 'These are things to clean your clothes, except what?', explain: `${NEG_EX} Chocolate is food, not for cleaning clothes.` });
     add({ id: 'ex-bath', topic: 'Things we use to keep clean', type: 'choice', prompt: 'We need these things to take a bath, <b>EXCEPT</b> <span class="blank"></span>.', choices: shuffle(['soap', 'towel', 'toothpaste']), answer: 'toothpaste', say: 'We need these things to take a bath, except what?', explain: `${NEG_EX} Toothpaste is for teeth, not taking a bath.` });
@@ -391,8 +391,8 @@
     ['What are red, yellow and blue?', 'primary colours', ['secondary colours']],
     ['Mos forgot his purple colour pencil. Which two colours can he mix to make purple?', 'red and blue', ['red and yellow', 'blue and yellow']],
     ['In the basket, the pineapple is yellow, the raspberry is red and the grape is green. Which one is red?', 'the raspberry', ['the pineapple', 'the grape']],
-    ['All of these things are orange, EXCEPT which one?', 'raspberry', ['pumpkin', 'orange fruit'], NEG_EX + ' A raspberry is red.'],
-    ['Which thing can\'t be blue?', 'strawberry', ['sky', 'blueberry'], NEG_EX + ' A strawberry is red.'],
+    ['All of these are usually orange, EXCEPT which one?', 'raspberry', ['pumpkin', 'orange fruit'], NEG_EX + ' A raspberry is red.'],
+    ['The sky and a blueberry are blue. A strawberry is red. Which is not blue?', 'strawberry', ['sky', 'blueberry'], NEG_EX + ' A strawberry is red.'],
     ['Job is at a birthday party. He sees pink balloons, a blue cake and a black toy car. What colour are the balloons?', 'pink', ['blue', 'black']],
     ['What colour traffic light tells cars to stop?', 'red', ['green', 'yellow']],
     ['How do we make secondary colours?', 'by mixing primary colours', ['by cutting colours', 'by jumping on them']],
@@ -421,7 +421,7 @@
     ['Nava played outside and is sweating. He wants to wash his clothes. What does he need?', 'detergent', ['toothpaste', 'shampoo']],
     ['Tyme is playing football outside. His mom calls him to have dinner. What should he do?', 'wash his hands before eating', ['wash his hair', 'wear dirty clothes']],
     ['Why do we use soap to clean our bodies?', 'to remove dirt and germs', ['to make our hair longer', 'to make our teeth white']],
-    ['Tom has long fingernails. What should he use to cut them?', 'nail clippers', ['scissors', 'a toothbrush']],
+    ['Tom has long fingernails. What should he use to cut them?', 'nail clippers', ['a comb', 'a toothbrush']],
     ['Cinderella wakes up early in the morning. She wants to clean her teeth. What does she use?', 'toothpaste and a toothbrush', ['a laundry basket', 'a towel and comb']],
     ['Tim played outside and sweats. He wants to wash his hair. What does he need?', 'shampoo', ['a sponge', 'detergent']],
     ['Bella is playing football outside. Mom calls her for dinner. Which one is correct?', 'wash her hands', ['brush her teeth', 'wash her hair']],
@@ -435,23 +435,23 @@
     ['What do we use to wash our hands?', 'soap', ['a washing machine', 'a toothbrush']],
     ['What do you use to comb your hair?', 'a comb', ['pliers', 'a nail clipper']],
     ['How many times should we brush our teeth each day?', 'twice a day', ['once a day', 'twice a week']],
-    ['What will happen if Tom does not brush his teeth?', 'he will have a toothache', ['he will have a headache', 'he will have a stomachache']],
+    ['What problem might Tom have with his teeth if he does not brush them?', 'he will have a toothache', ['he will have a headache', 'he will have a stomachache']],
     ['Rosie needs these things to take a bath, EXCEPT which one?', 'toothpaste', ['soap', 'a towel'], NEG_EX],
     ['When should we wash our hands?', 'after using the toilet', ['after watching TV', 'before going to bed only']],
     ['What do we use to dry our body?', 'a towel', ['a tissue', 'a carpet']],
     ['Why should we keep our fingernails short?', 'to keep germs away', ['to make them colourful', 'to help germs grow']],
-    ['Which thing is used to brush your teeth?', 'a toothbrush', ['a comb', 'a towel']],
+    ['What do you use to brush your teeth?', 'a toothbrush', ['a comb', 'a towel']],
     ['What do we put on a toothbrush?', 'toothpaste', ['soap', 'detergent']],
     ['What do we use to wash our hair?', 'shampoo', ['detergent', 'toothpaste']],
-    ['Mom cuts Lily\'s fingernails. What does Mom use?', 'a nail clipper', ['scissors', 'a towel']]];
+    ['Mom cuts Lily\'s fingernails. What does Mom use?', 'a nail clipper', ['a comb', 'a towel']]];
 
   function listening() {
     LISTEN_COL.forEach(l => LQ('Listening: Colours', l[0], l[1], l[2], l[3]));
     LISTEN_HYG.forEach(l => LQ('Listening: Staying healthy', l[0], l[1], l[2], l[3]));
     // Only unambiguous single-colour objects in no-picture listening!
     OBJ.filter(o => o[4] === 1).forEach(o => add({ id: 'lo' + o[1], topic: 'Listening: Colours', type: 'choice', listen: true, prompt: LTXT,
-      say: `What colour is ${np(o[1], false)}?`, choices: shuffle([o[2], ...sample(o[3], 2)]), answer: o[2],
-      explain: `Question: "What colour is ${np(o[1], false)}?" → ${o[2]}.` }));
+      say: `What colour is ${np(o[1], false)} usually?`, choices: shuffle([o[2], ...sample(o[3], 2)]), answer: o[2],
+      explain: `Question: "What colour is ${np(o[1], false)} usually?" → ${o[2]}.` }));
     MIX.forEach(m => {
       add({ id: 'lm' + m[2], topic: 'Listening: Colours', type: 'choice', listen: true, prompt: LTXT, say: `What colour do you get if you mix ${m[0]} and ${m[1]}?`,
         choices: shuffle(['orange', 'purple', 'green']), answer: m[2], explain: `${m[0]} + ${m[1]} = ${m[2]}.` });

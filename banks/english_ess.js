@@ -9,7 +9,7 @@
   /* ---- picture scenes for There is / Is there ---- */
   const THINGS = [ // emoji, singular, plural, article
     ['🍎', 'apple', 'apples', 'an'], ['🐱', 'cat', 'cats', 'a'], ['🐶', 'dog', 'dogs', 'a'], ['⚽', 'ball', 'balls', 'a'],
-    ['📚', 'book', 'books', 'a'], ['🥚', 'egg', 'eggs', 'an'], ['🧸', 'teddy bear', 'teddy bears', 'a'], ['🌷', 'flower', 'flowers', 'a'],
+    ['📕', 'book', 'books', 'a'], ['🥚', 'egg', 'eggs', 'an'], ['🧸', 'teddy bear', 'teddy bears', 'a'], ['🌷', 'flower', 'flowers', 'a'],
     ['✏️', 'pencil', 'pencils', 'a'], ['🍌', 'banana', 'bananas', 'a'], ['🤖', 'robot', 'robots', 'a'], ['🐰', 'bunny', 'bunnies', 'a'],
     ['🍅', 'tomato', 'tomatoes', 'a'], ['🐟', 'fish', 'fish', 'a'], ['⭐', 'star', 'stars', 'a'], ['🚗', 'car', 'cars', 'a'],
     ['🥕', 'carrot', 'carrots', 'a'], ['🍍', 'pineapple', 'pineapples', 'a']];
@@ -213,10 +213,10 @@
       explain: 'I → am · He / She / It / 1 thing → is · You / We / They / many → are' }));
     BE2.forEach(([s, a, w, ex]) => add({ id: 'be2' + s, topic: 'Verb to be (is / am / are)', type: 'choice', prompt: s.replace(/___/g, '<span class="blank"></span>'),
       say: s.replace(/___/g, 'blank'), choices: shuffle([a, ...w]), answer: a, explain: ex }));
-    LETS.forEach(([s, v, em]) => add({ id: 'lets' + s, topic: "Let's + verb", type: 'choice', pic: em, prompt: s.replace('___', '<span class="blank"></span>'),
-      say: s.replace('___', 'blank'), choices: options(v, VERBS), answer: v, explain: "Let's + base verb (no -ing): Let's eat! Let's drink! Let's play!" }));
+    LETS.forEach(([s, v, em]) => add({ id: 'lets' + s, topic: "Let's + verb", type: 'choice', pic: em, prompt: s.replace('___', '<span class="blank"></span> (' + v[0] + '...)'),
+      say: s.replace('___', 'blank') + ' The verb starts with ' + v[0] + '.', choices: options(v, VERBS.filter(word => word[0] !== v[0])), answer: v, explain: "Let's + base verb (no -ing): Let's eat! Let's drink! Let's play!" }));
     sample(LETS, 5).forEach(([s, v, em]) => add({ id: 'letsw' + s, topic: "Let's + verb (writing)", type: 'write', lines: 'four', pic: em,
-      prompt: 'Write the verb.<br>' + s.replace('___', '<span class="blank"></span>'), say: s.replace('___', 'blank'), answer: v, answerSay: v,
+      prompt: 'Write the whole verb.<br>' + s.replace('___', '<span class="blank"></span> (' + v[0] + '...)'), say: s.replace('___', 'blank') + ' The verb starts with ' + v[0] + '.', answer: v, answerSay: v,
       explain: `The verb is "${v}".` }));
     PC.forEach(([sj, v, r, em]) => {
       const right = `${be(sj)} ${ing(v)}`;
@@ -250,7 +250,7 @@
         const shown = c.text.replace(/\[(.+?)\]/g, (m, w) => (n++ === i ? '<span class="blank"></span>' : w));
         const spoken = shown.replace(/<span class="blank"><\/span>/g, 'blank');
         add({ id: 'cz' + c.t + i, topic: 'Animal texts', type: 'choice', prompt: `<b>${c.t}</b><br>${shown}`, say: spoken,
-          choices: options(b, blanks.concat(['meat', 'grey', 'grass', 'stripes', 'neck'])), answer: b,
+          choices: options(b, blanks.filter(w => !(b === 'ears' && w === 'trunk'))), answer: b,
           explain: `${c.t}: the missing word is "${b}".` });
       });
     });

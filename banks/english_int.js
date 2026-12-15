@@ -127,7 +127,7 @@
     });
     add({ id: 'rmm1', topic: T_ROOM, type: 'match', prompt: 'Match the picture with the room.', pairs: sample(ROOMS, 4).map(r => [r[1], r[0]]) });
     IN_ROOM.forEach(([t, em, r]) => {
-      add({ id: 'inr' + t, topic: T_ROOM, type: 'choice', pic: `<span style="font-size:80px">${em}</span>`, prompt: `Where can you find a ${t}?`, say: `Where can you find a ${t}?`,
+      add({ id: 'inr' + t, topic: T_ROOM, type: 'choice', pic: `<span style="font-size:80px">${em}</span>`, prompt: `Where would you usually find a ${t} at home?`, say: `Where would you usually find a ${t} at home?`,
         choices: options(r, RW), answer: r, explain: `You can find a ${t} in the ${r}.` });
     });
     DO_ROOM.forEach(([s, r], i) => {

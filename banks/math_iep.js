@@ -247,14 +247,14 @@
     const a = rnd(2, 5), b = rnd(2, 9);
     add({ id: 'prod' + a + 'x' + b, topic: 'Multiplication', type: 'choice', prompt: `What is the product of <span class="big">${a} × ${b}</span>?`,
       choices: options(a * b, [a + b, a * b + a, a * b - b, a * (b + 1)]), answer: a * b, say: `What is the product of ${a} multiply by ${b}?`,
-      explain: `Product means MULTIPLY (×): ${a} × ${b} = ${a * b} (not ${a} + ${b} = ${a + b}).` });
+      explain: `Product means MULTIPLY (×): ${a} × ${b} = ${a * b}.` });
     const c = rnd(2, 5), d = rnd(2, 9);
     add({ id: 'prodn' + c + 'x' + d, topic: 'Multiplication', type: 'number', prompt: `<span class="big">${c} × ${d} = ?</span>`, answer: c * d, say: `${c} times ${d}`,
       explain: `${c} × ${d} = ${c * d}.` });
     const e = rnd(2, 5), f = rnd(2, 6);
     const rep = (x, y) => Array(x).fill(y).join(' + ');
-    add({ id: 'rep' + e + 'x' + f, topic: 'Multiplication', type: 'choice', prompt: `Which addition sentence shows <b>${e} × ${f}</b>?`,
-      choices: options(rep(e, f), [rep(f, e === f ? e + 1 : e), rep(e, f + 1), rep(e + 1, f)]), answer: rep(e, f),
+    add({ id: 'rep' + e + 'x' + f, topic: 'Multiplication', type: 'choice', prompt: `Which addition sentence shows <b>${e} groups of ${f}</b>?`,
+      choices: options(rep(e, f), [rep(e, f - 1), rep(e, f + 1), rep(e + 1, f)]), answer: rep(e, f),
       explain: `${e} × ${f} means ${e} groups of ${f}: ${rep(e, f)}.` });
     const [cont, things, em] = pick(PACKS); const g = rnd(2, 5), each = rnd(2, 6);
     add({ id: 'grp' + g + 'x' + each + cont, topic: 'Multiplication', type: 'number', prompt: `${g} groups of ${each}. How many altogether?`,
@@ -280,8 +280,8 @@
     const e = rnd(2, 5), f = rnd(2, 5);
     const rep = (x, y) => Array(x).fill(y).join(' + ');
     add({ id: 'lsrep' + e + 'x' + f, topic: 'Listening test', type: 'choice', listen: true, pic: '🎧',
-      prompt: '🎧 Listen and choose the addition sentence.', say: `Which addition sentence shows ${e} times ${f}?`,
-      choices: options(rep(e, f), [rep(f, e === f ? e + 1 : e), rep(e, f + 1), rep(e + 1, f)]), answer: rep(e, f),
+      prompt: '🎧 Listen and choose the addition sentence.', say: `Which addition sentence shows ${e} groups of ${f}?`,
+      choices: options(rep(e, f), [rep(e, f - 1), rep(e, f + 1), rep(e + 1, f)]), answer: rep(e, f),
       explain: `The question was "${e} × ${f}" = ${e} groups of ${f} = ${rep(e, f)}.` });
     // 2. Difference (subtraction)
     const a = rnd(40, 95), b = rnd(11, a - 12);

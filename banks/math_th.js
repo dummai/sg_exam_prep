@@ -72,7 +72,7 @@
     // รูปกระจาย (guard repdigit 2-choice collapse + reverse form + 100 from IMG_1319 Q3)
     const e = rnd(11, 99), et = Math.floor(e / 10), eo = e % 10;
     add({ id: 'exp' + e, topic: 'รูปกระจาย', type: 'choice', prompt: `${e} เขียนในรูปกระจายได้อย่างไร?`,
-      choices: options(`${et * 10} + ${eo}`, [`${et} + ${eo}`, `${eo * 10} + ${et}`, `${et * 10 + (et === 9 ? -10 : 10)} + ${eo}`, `${et} + ${eo * 10}`]),
+      choices: options(`${et * 10} + ${eo}`, [`${et} + ${eo}`, `${eo * 10} + ${et}`, `${et * 10 + (et === 9 ? -10 : 10)} + ${eo}`, `${et * 10} + ${(eo + 1) % 10}`]),
       answer: `${et * 10} + ${eo}`, explain: `${e} = ${et * 10} + ${eo}` });
     const er = rnd(21, 99), ert = Math.floor(er / 10), ero = er % 10;
     add({ id: 'expr' + er, topic: 'รูปกระจาย', type: 'number', prompt: `<span class="big">${ert * 10} + ${ero}</span><br>เป็นรูปกระจายของจำนวนใด?`,
@@ -91,8 +91,8 @@
     add({ id: 'pos100', topic: 'หลักและค่า', type: 'choice', prompt: '<span class="big">100</span><br>เลข <b>1</b> อยู่ในหลักใด และมีค่าเท่าไร?',
       choices: shuffle(['หลักร้อย มีค่า 100', 'หลักสิบ มีค่า 10', 'หลักหน่วย มีค่า 1']), answer: 'หลักร้อย มีค่า 100',
       explain: '100 มี 3 หลัก: 1 อยู่หลักร้อย มีค่า 100' });
-    add({ id: 'exp100', topic: 'รูปกระจาย', type: 'choice', prompt: '<b>100 + 00 + 0</b> เป็นรูปกระจายของจำนวนใด?',
-      choices: shuffle(['100', '10', '101']), answer: '100', explain: '100 + 00 + 0 = 100' });
+    add({ id: 'exp100', topic: 'รูปกระจาย', type: 'choice', prompt: '<b>100 + 0 + 0</b> เป็นรูปกระจายของจำนวนใด?',
+      choices: shuffle(['100', '10', '101']), answer: '100', explain: '100 + 0 + 0 = 100' });
     add({ id: 'exp100f', topic: 'รูปกระจาย', type: 'choice', prompt: '100 เขียนในรูปกระจายได้อย่างไร?',
       choices: shuffle(['100 + 0 + 0', '10 + 0 + 0', '1 + 0 + 0']), answer: '100 + 0 + 0', explain: '1 หลักร้อย (100) + 0 หลักสิบ + 0 หลักหน่วย' });
   }
