@@ -460,6 +460,22 @@
           </dd>
         </dl>
       </details>
+      <details class="parent-help">
+        <summary>วิธีแก้ปัญหาบน iPad</summary>
+        <dl>
+          <dt>เปิดแอปออฟไลน์ไม่ได้</dt>
+          <dd>เปิดแอปใน Safari ขณะต่ออินเทอร์เน็ต หากต้องการไอคอนบนหน้าจอโฮม ให้แตะ <strong>แชร์</strong> แล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม</strong> (อาจอยู่ในเมนู <strong>ดูเพิ่มเติม</strong>) ถ้ามีตัวเลือก <strong>เปิดเป็นแอปหน้าเว็บ</strong> ให้เปิดไว้ก่อนแตะ <strong>เพิ่ม</strong>
+            <p>ถ้าเพิ่มไอคอนแล้ว ให้เปิดแอปจากไอคอนนั้น แตะ <strong>อัปเดตตอนนี้</strong> หากมีปุ่มนี้ แล้วเข้า <strong>สำหรับผู้ปกครอง</strong> เพื่อเช็กว่าขึ้น <strong>พร้อมใช้งานออฟไลน์</strong> ก่อนปิดอินเทอร์เน็ต</p>
+            <a href="https://support.apple.com/th-th/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer">คู่มือเพิ่มเว็บแอปบน iPad</a></dd>
+          <dt>เขียนด้วย Apple Pencil ไม่ได้</dt>
+          <dd>ในข้อที่ให้เขียน แตะช่อง <strong>เขียนด้วย</strong> แล้วเลือก <strong>ปากกาหรือนิ้ว</strong> ลองเขียนด้วย Apple Pencil ในช่องคำตอบ ถ้ายังเขียนไม่ได้ ให้เลือก <strong>นิ้ว</strong> เพื่อทำข้อต่อได้เลย</dd>
+          <dt>ไม่ได้ยินเสียงในข้อฟัง</dt>
+          <dd>แตะ <strong>ทดสอบเสียง</strong> ของภาษาอังกฤษและภาษาไทยด้านบน ถ้าปุ่มกดไม่ได้ ให้ไปที่ <strong>การตั้งค่า → การช่วยการเข้าถึง → อ่านและพูด → เสียง</strong> ใน iPadOS บางรุ่น เมนู <strong>อ่านและพูด</strong> ใช้ชื่อ <strong>การอ่านเนื้อหา</strong> เลือกเสียงภาษาอังกฤษและภาษาไทย แล้วดาวน์โหลดหากมีปุ่มให้ดาวน์โหลด จากนั้นเปิดแอปใหม่แล้วลองทดสอบอีกครั้ง
+            <a href="https://support.apple.com/th-th/guide/ipad/ipad9a247097/ipados" target="_blank" rel="noopener noreferrer">คู่มือตั้งค่าเสียงของ iPad</a>
+            <p>ถ้ายังไม่ได้ยินเสียง ให้แตะ <strong>ไม่ได้ยินเสียง?</strong> ในข้อฟังถ้ามี แล้วเลือก <strong>ให้ผู้ปกครองอ่าน</strong> หรือ <strong>ข้ามข้อนี้</strong> ได้โดยไม่เสียคะแนน</p>
+          </dd>
+        </dl>
+      </details>
     </section>`;
     h += '<h3>หัวข้อที่ผิดบ่อย</h3><table><tr><th>วิชา</th><th>หัวข้อ</th><th>ผิด (ครั้ง)</th></tr>';
     const rows = [];
