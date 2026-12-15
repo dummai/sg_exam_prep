@@ -121,6 +121,13 @@ select { font: inherit; color: inherit; max-width: 100%; padding: 6px 10px;
 .parent-settings { padding: 16px; background: #f0f7ff; border-radius: 18px; }
 .parent-settings h3 { margin: 0 0 8px; }
 .parent-settings button { min-height: 44px; padding: 6px 14px; background: #d9ecfa; border-radius: 12px; }
+.parent-help { margin-top: 16px; border-top: 1px solid #c4d9ea; }
+.parent-help summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.parent-help dl { margin: 4px 0 0; line-height: 1.6; }
+.parent-help dt { margin-top: 12px; font-weight: 600; }
+.parent-help dd { margin: 2px 0 0; }
+.parent-help dd p { margin: 6px 0 0; }
+.parent-help a { color: #176c94; }
 .voice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .parentp table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
 .parentp td, .parentp th { border-bottom: 1px solid #eee; padding: 6px; text-align: left; }

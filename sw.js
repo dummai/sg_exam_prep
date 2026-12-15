@@ -1,5 +1,5 @@
 /* Bump VERSION and the sg-version meta tag together when releasing changes. */
-const VERSION = 'sg-v7';
+const VERSION = 'sg-v8';
 const CACHE_PREFIX = 'sg-exam-prep-static-';
 const CACHE = CACHE_PREFIX + VERSION;
 const FILES = ['index.html', 'style.css', 'manifest.webmanifest', 'engine/util.js', 'engine/app.js',

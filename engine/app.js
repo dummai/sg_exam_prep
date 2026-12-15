@@ -335,8 +335,8 @@
     const long = q.lines === 'four' && String(q.answer).length >= 24 ? ' long-writing' : '';
     box.innerHTML = `<label class="writing-input">เขียนด้วย
         <select id="writing-mode">
-          <option value="auto">Apple Pencil หรือนิ้ว</option>
-          <option value="pen">Apple Pencil</option>
+          <option value="auto">ปากกาหรือนิ้ว</option>
+          <option value="pen">ปากกา</option>
           <option value="finger">นิ้ว</option>
         </select>
       </label>
@@ -445,6 +445,21 @@
           <span id="status-${lang}" role="status"></span>
         </div>`).join('')}
       <label>ความเร็ว <select id="speech-speed"><option value="normal">ปกติ</option><option value="slow">ช้า</option></select></label>
+      <details class="parent-help">
+        <summary>วิธีแก้ปัญหาบนแท็บเล็ต Android</summary>
+        <dl>
+          <dt>เปิดแอปออฟไลน์ไม่ได้</dt>
+          <dd>เปิดแอปใน Chrome ขณะต่ออินเทอร์เน็ต แล้วรอให้หน้านี้แสดง <strong>พร้อมใช้งานออฟไลน์</strong> ก่อนลองปิดอินเทอร์เน็ต หากต้องการไอคอนบนหน้าจอหลัก ให้แตะเมนู <strong>⋮</strong> ใน Chrome แล้วเลือก <strong>ติดตั้ง</strong> หรือ <strong>เพิ่มลงในหน้าจอหลัก</strong>
+            <a href="https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&amp;hl=th" target="_blank" rel="noopener noreferrer">คู่มือติดตั้งเว็บแอปของ Chrome</a></dd>
+          <dt>เขียนคำตอบไม่ได้</dt>
+          <dd>ในข้อที่ให้เขียน แตะช่อง <strong>เขียนด้วย</strong> แล้วเลือก <strong>นิ้ว</strong> ลองลากนิ้วในช่องเขียนคำตอบ หากใช้ปากกาสไตลัส ให้เลือก <strong>ปากกาหรือนิ้ว</strong> ถ้าปากกาใช้ไม่ได้ ให้สลับกลับมาใช้นิ้ว</dd>
+          <dt>ไม่ได้ยินเสียงในข้อฟัง</dt>
+          <dd>แตะ <strong>ทดสอบเสียง</strong> ของภาษาอังกฤษและภาษาไทยด้านบน ถ้าปุ่มกดไม่ได้ ให้ค้นหา <strong>Text-to-speech output</strong> หรือ <strong>การอ่านออกเสียงข้อความ</strong> ในการตั้งค่า Android แล้วติดตั้งข้อมูลเสียงทั้งสองภาษา จากนั้นเปิด Chrome ใหม่แล้วลองทดสอบอีกครั้ง
+            <a href="https://support.google.com/accessibility/android/answer/6006983?hl=th" target="_blank" rel="noopener noreferrer">คู่มือตั้งค่าเสียงของ Android</a>
+            <p>ถ้ายังไม่ได้ยินเสียง ให้แตะ <strong>ไม่ได้ยินเสียง?</strong> ในข้อฟังถ้ามี แล้วเลือก <strong>ให้ผู้ปกครองอ่าน</strong> หรือ <strong>ข้ามข้อนี้</strong> ได้โดยไม่เสียคะแนน</p>
+          </dd>
+        </dl>
+      </details>
     </section>`;
     h += '<h3>หัวข้อที่ผิดบ่อย</h3><table><tr><th>วิชา</th><th>หัวข้อ</th><th>ผิด (ครั้ง)</th></tr>';
     const rows = [];
